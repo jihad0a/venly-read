@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VelnyRead Admin</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0A0A12;
+    --surface: #12121E;
+    --card: #1A1A2A;
+    --elevated: #22223A;
+    --gold: #C9A96E;
+    --gold-dark: #8B6914;
+    --gold-glow: rgba(201,169,110,0.15);
+    --text: #F0EAD6;
+    --text-secondary: #9090A8;
+    --text-muted: #52526A;
+    --border: rgba(255,255,255,0.07);
+    --error: #E05555;
+    --success: #2ECC71;
+    --radius: 14px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ─────────────────────────────── */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+  }
+
+  .logo {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-text {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .nav {
+    padding: 16px 10px;
+    flex: 1;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.15s;
+    text-decoration: none;
+    margin-bottom: 2px;
+  }
+
+  .nav-item:hover {
+    background: var(--gold-glow);
+    color: var(--text);
+  }
+
+  .nav-item.active {
+    background: var(--gold-glow);
+    color: var(--gold);
+    border: 1px solid rgba(201,169,110,0.2);
+  }
+
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .nav-section {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 12px 12px 6px;
+    font-weight: 600;
+  }
+
+  .sidebar-footer {
+    padding: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* ── MAIN CONTENT ────────────────────────── */
+  .main {
+    margin-left: 220px;
+    padding: 32px;
+    min-height: 100vh;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── TOP BAR ─────────────────────────────── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .page-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .page-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  /* ── CARDS ───────────────────────────────── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+
+  /* ── STATS ROW ───────────────────────────── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+  }
+
+  .stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── BUTTONS ─────────────────────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: #080810;
+    box-shadow: 0 4px 16px rgba(201,169,110,0.3);
+  }
+
+  .btn-gold:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(201,169,110,0.4);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--gold);
+    border: 1px solid rgba(201,169,110,0.4);
+  }
+
+  .btn-outline:hover {
+    background: var(--gold-glow);
+  }
+
+  .btn-danger {
+    background: rgba(224,85,85,0.15);
+    color: var(--error);
+    border: 1px solid rgba(224,85,85,0.3);
+  }
+
+  .btn-sm {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  /* ── FORM ────────────────────────────────── */
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+  }
+
+  input, textarea, select {
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: rgba(201,169,110,0.5);
+    box-shadow: 0 0 0 3px rgba(201,169,110,0.08);
+  }
+
+  textarea { resize: vertical; min-height: 120px; }
+
+  select option { background: var(--card); }
+
+  /* ── TABLE ───────────────────────────────── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 13px 14px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ── BADGE ───────────────────────────────── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .badge-green {
+    background: rgba(46,204,113,0.15);
+    color: var(--success);
+    border: 1px solid rgba(46,204,113,0.3);
+  }
+
+  .badge-muted {
+    background: rgba(255,255,255,0.05);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .badge-gold {
+    background: rgba(201,169,110,0.15);
+    color: var(--gold);
+    border: 1px solid rgba(201,169,110,0.3);
+  }
+
+  /* ── CONFIG BANNER ───────────────────────── */
+  #config-banner {
+    background: rgba(201,169,110,0.1);
+    border: 1px solid rgba(201,169,110,0.3);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #config-banner.hidden { display: none; }
+
+  /* ── MODAL ───────────────────────────────── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    display: none;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: var(--gold);
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 20px;
+  }
+
+  /* ── TOAST ───────────────────────────────── */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 14px;
+    z-index: 9999;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s;
+    max-width: 320px;
+    border-left: 3px solid var(--gold);
+  }
+
+  #toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  #toast.error { border-left-color: var(--error); }
+  #toast.success { border-left-color: var(--success); }
+
+  /* ── COVER IMAGE ─────────────────────────── */
+  .cover-preview {
+    width: 80px;
+    height: 110px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: var(--elevated);
+    border: 1px solid var(--border);
+  }
+
+  /* ── GRID ────────────────────────────────── */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+
+  /* ── DIVIDER ─────────────────────────────── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  /* ── LOADING ─────────────────────────────── */
+  .loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-muted);
+  }
+
+  .spinner {
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 12px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── SETUP PAGE ──────────────────────────── */
+  .setup-card {
+    max-width: 480px;
+    margin: 60px auto;
+    text-align: center;
+  }
+
+  .setup-logo {
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
+
+  .setup-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .setup-sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  .step-list {
+    text-align: left;
+    background: var(--elevated);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 24px;
+  }
+
+  .step-item {
+    display: flex;
+    gap: 12px;
+    padding: 8px 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .step-item:last-child { border-bottom: none; }
+  .step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--gold-glow);
+    border: 1px solid rgba(201,169,110,0.3);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ── SWITCH ──────────────────────────────── */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+  }
+
+  .switch input { display: none; }
+
+  .switch-slider {
+    position: absolute;
+    inset: 0;
+    background: var(--elevated);
+    border-radius: 100px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    transition: 0.2s;
+  }
+
+  .switch-slider:before {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 2px;
+    top: 2px;
+    background: var(--text-muted);
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+
+  input:checked + .switch-slider {
+    background: rgba(201,169,110,0.2);
+    border-color: var(--gold);
+  }
+
+  input:checked + .switch-slider:before {
+    transform: translateX(20px);
+    background: var(--gold);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; color: var(--text-secondary); }
+  .empty-sub { font-size: 13px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-text">VelnyRead</div>
+    <div class="logo-sub">Admin Panel</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Content</div>
+    <a class="nav-item active" onclick="showPage('dashboard')">
+      <span class="nav-icon">📊</span> Dashboard
+    </a>
+    <a class="nav-item" onclick="showPage('books')">
+      <span class="nav-icon">📚</span> Books
+    </a>
+    <a class="nav-item" onclick="showPage('chapters')">
+      <span class="nav-icon">📖</span> Chapters
+    </a>
+    <div class="nav-section">Audio</div>
+    <a class="nav-item" onclick="showPage('sync')">
+      <span class="nav-icon">🎵</span> Sync Map Tool
+    </a>
+    <div class="nav-section">System</div>
+    <a class="nav-item" onclick="showPage('settings')">
+      <span class="nav-icon">⚙️</span> Settings
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div id="connection-status">⚪ Not connected</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- CONFIG BANNER -->
+  <div id="config-banner">
+    <span style="font-size:20px">⚠️</span>
+    <div>
+      <div style="font-weight:600;color:var(--gold);font-size:14px">Supabase not configured</div>
+      <div style="font-size:13px;color:var(--text-secondary);margin-top:2px">
+        Go to <strong>Settings</strong> and enter your Supabase URL and anon key to connect.
+      </div>
+    </div>
+    <a onclick="showPage('settings')" class="btn btn-outline btn-sm" style="margin-left:auto;cursor:pointer">Configure →</a>
+  </div>
+
+  <!-- ── DASHBOARD ──────────────────────────── -->
+  <div class="page active" id="page-dashboard">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-subtitle">Overview of your VelnyRead content</div>
+      </div>
+      <button class="btn btn-gold" onclick="refreshStats()">↻ Refresh</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-books">—</div>
+        <div class="stat-label">Total Books</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-published">—</div>
+        <div class="stat-label">Published</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-chapters">—</div>
+        <div class="stat-label">Chapters</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-audio">—</div>
+        <div class="stat-label">With Audio</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Recent Books</div>
+      <div id="recent-books-list">
+        <div class="loading"><div class="spinner"></div>Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BOOKS ──────────────────────────────── -->
+  <div class="page" id="page-books">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Books</div>
+        <div class="page-subtitle">Manage all books in your library</div>
+      </div>
+      <button class="btn btn-gold" onclick="openAddBook()">+ Add Book</button>
+    </div>
+
+    <div class="card">
+      <div id="books-table">
+        <div class="loading"><div class="spinner"></div>Loading books...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CHAPTERS ───────────────────────────── -->
+  <div class="page" id="page-chapters">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Chapters</div>
+        <div class="page-subtitle">Manage chapters and audio</div>
+      </div>
+      <button class="btn btn-gold" onclick="openAddChapter()">+ Add Chapter</button>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="form-group" style="margin:0">
+        <label>Filter by Book</label>
+        <select id="chapter-book-filter" onchange="loadChapters()">
+          <option value="">All books</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="chapters-table">
+        <div class="loading"><div class="spinner"></div>Loading chapters...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SYNC MAP TOOL ──────────────────────── -->
+  <div class="page" id="page-sync">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Sync Map Tool</div>
+        <div class="page-subtitle">Create word timing for audio synchronization</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="gap:20px;align-items:start">
+
+      <!-- LEFT: Setup -->
+      <div>
+        <div class="card">
+          <div class="card-title">1. Select Chapter</div>
+          <div class="form-group">
+            <label>Book</label>
+            <select id="sync-book" onchange="loadSyncChapters()">
+              <option value="">Select a book...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Chapter</label>
+            <select id="sync-chapter" onchange="loadSyncContent()">
+              <option value="">Select a chapter...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">2. Audio Player</div>
+          <div class="form-group">
+            <label>Audio URL</label>
+            <input type="text" id="sync-audio-url" placeholder="https://... or paste MP3 URL">
+          </div>
+          <audio id="sync-audio" controls style="width:100%;margin-top:8px;border-radius:8px;"></audio>
+          <div style="margin-top:12px;font-size:12px;color:var(--text-muted)">
+            Current position: <span id="sync-time" style="color:var(--gold);font-weight:600">0.00s</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">3. Controls</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-gold" onclick="markTimestamp()" id="mark-btn">
+              🎯 Mark Line (Space)
+            </button>
+            <button class="btn btn-outline" onclick="undoMark()">↩ Undo</button>
+            <button class="btn btn-outline" onclick="resetSync()">✕ Reset</button>
+          </div>
+          <div style="margin-top:12px;font-size:13px;color:var(--text-secondary)">
+            Press <kbd style="background:var(--elevated);padding:2px 6px;border-radius:4px;font-size:11px">Space</kbd>
+            or click Mark to stamp the current audio time to the highlighted line.
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Lines -->
+      <div>
+        <div class="card" style="min-height:400px">
+          <div class="card-title" style="display:flex;justify-content:space-between;align-items:center">
+            <span>Lines</span>
+            <span id="sync-progress-text" style="font-size:12px;color:var(--text-muted);text-transform:none;letter-spacing:0"></span>
+          </div>
+          <div id="sync-lines" style="font-size:14px;line-height:1.8">
+            <div class="empty-state">
+              <div class="empty-icon">🎵</div>
+              <div class="empty-title">No chapter selected</div>
+              <div class="empty-sub">Select a book and chapter to start syncing</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="display:flex;justify-content:space-between;align-items:center">
+            <span>Generated JSON</span>
+            <button class="btn btn-outline btn-sm" onclick="copyJson()">📋 Copy</button>
+          </div>
+          <textarea id="sync-json-output" readonly
+            style="font-family:monospace;font-size:12px;min-height:120px;background:var(--elevated)"
+            placeholder='[{"t":0.0},{"t":4.2},{"t":8.7}]'></textarea>
+          <div style="margin-top:12px;display:flex;gap:10px">
+            <button class="btn btn-gold" style="flex:1" onclick="saveSyncMap()">
+              💾 Save to Supabase
+            </button>
+            <div class="form-group" style="margin:0;flex:1">
+              <input type="number" id="intro-skip" value="20" min="0" max="120"
+                placeholder="Intro skip (sec)">
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:6px">
+            Intro skip: how many seconds before narrator starts reading (LibriVox usually ~20s)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SETTINGS ───────────────────────────── -->
+  <div class="page" id="page-settings">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Settings</div>
+        <div class="page-subtitle">Configure your Supabase connection</div>
+      </div>
+    </div>
+
+    <div class="card" style="max-width:560px">
+      <div class="card-title">Supabase Connection</div>
+
+      <div class="form-group">
+        <label>Supabase Project URL</label>
+        <input type="text" id="cfg-url"
+          placeholder="https://xxxxxxxxxxxx.supabase.co">
+      </div>
+
+      <div class="form-group">
+        <label>Supabase Anon Key</label>
+        <input type="password" id="cfg-key"
+          placeholder="eyJhbGciOiJIUzI1NiIs...">
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px">
+          Project Settings → API → anon/public key
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Supabase Service Role Key (for uploads)</label>
+        <input type="password" id="cfg-service-key"
+          placeholder="eyJhbGciOiJIUzI1NiIs... (service_role)">
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px">
+          Project Settings → API → service_role key. Keep this secret.
+        </div>
+      </div>
+
+      <button class="btn btn-gold" onclick="saveConfig()">Save & Connect</button>
+      <button class="btn btn-outline" style="margin-left:10px" onclick="testConnection()">Test Connection</button>
+
+      <div id="connection-result" style="margin-top:16px;font-size:13px;display:none"></div>
+    </div>
+
+    <div class="card" style="max-width:560px;margin-top:0">
+      <div class="card-title">Your Credentials</div>
+      <div style="background:var(--elevated);border-radius:10px;padding:14px;font-size:13px;color:var(--text-secondary);line-height:1.8">
+        <div><strong style="color:var(--gold)">Project URL:</strong>
+          https://bjqimotnibftqgnpyajw.supabase.co</div>
+        <div><strong style="color:var(--gold)">Project ID:</strong>
+          bjqimotnibftqgnpyajw</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:6px">
+          These are pre-filled for you. Just add the keys above.
+        </div>
+      </div>
+      <button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="prefillCredentials()">
+        Auto-fill Project URL
+      </button>
+    </div>
+  </div>
+
+</div><!-- end main -->
+
+<!-- ── MODAL: ADD BOOK ─────────────────────── -->
+<div class="modal-overlay" id="modal-add-book">
+  <div class="modal">
+    <div class="modal-title">📚 Add New Book</div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" id="book-title" placeholder="Pride and Prejudice">
+      </div>
+      <div class="form-group">
+        <label>Author *</label>
+        <input type="text" id="book-author" placeholder="Jane Austen">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="book-desc" placeholder="Brief description of the book..."></textarea>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Category</label>
+        <select id="book-category">
+          <option>Classic</option>
+          <option>Fiction</option>
+          <option>Philosophy</option>
+          <option>Mystery</option>
+          <option>Romance</option>
+          <option>Science Fiction</option>
+          <option>Non-Fiction</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Language</label>
+        <select id="book-language">
+          <option>English</option>
+          <option>Bengali</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Cover Image URL</label>
+      <input type="text" id="book-cover" placeholder="https://... (direct image URL)">
+      <div style="font-size:11px;color:var(--text-muted);margin-top:4px">
+        Upload image to Supabase Storage → covers bucket → copy URL. Or use any direct image URL.
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Total Chapters</label>
+        <input type="number" id="book-chapters" value="1" min="1">
+      </div>
+      <div class="form-group">
+        <label>Total Pages</label>
+        <input type="number" id="book-pages" value="0">
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <label class="switch">
+        <input type="checkbox" id="book-published">
+        <span class="switch-slider"></span>
+      </label>
+      <span style="font-size:14px;color:var(--text-secondary)">Publish immediately (visible in app)</span>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-book')">Cancel</button>
+      <button class="btn btn-gold" onclick="saveBook()">Save Book</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: ADD CHAPTER ──────────────────── -->
+<div class="modal-overlay" id="modal-add-chapter">
+  <div class="modal">
+    <div class="modal-title">📖 Add Chapter</div>
+
+    <div class="form-group">
+      <label>Book *</label>
+      <select id="chapter-book-select">
+        <option value="">Select a book...</option>
+      </select>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Chapter Number *</label>
+        <input type="number" id="chapter-num" value="1" min="1">
+      </div>
+      <div class="form-group">
+        <label>Chapter Title *</label>
+        <input type="text" id="chapter-title" placeholder="Chapter I">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Chapter Text *</label>
+      <textarea id="chapter-content" style="min-height:180px"
+        placeholder="Paste the full chapter text here. Each new line will be one sync unit."></textarea>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:4px">
+        Tip: Separate into short lines/sentences for better word sync accuracy.
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Audio URL (MP3)</label>
+      <input type="text" id="chapter-audio"
+        placeholder="https://xxxx.supabase.co/storage/v1/object/public/audio/...">
+      <div style="font-size:11px;color:var(--text-muted);margin-top:4px">
+        Upload MP3 to Supabase Storage → audio bucket → right-click → Copy URL
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Duration (seconds)</label>
+      <input type="number" id="chapter-duration" value="0" min="0">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-chapter')">Cancel</button>
+      <button class="btn btn-gold" onclick="saveChapter()">Save Chapter</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: EDIT BOOK ────────────────────── -->
+<div class="modal-overlay" id="modal-edit-book">
+  <div class="modal">
+    <div class="modal-title">✏️ Edit Book</div>
+    <input type="hidden" id="edit-book-id">
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" id="edit-book-title">
+      </div>
+      <div class="form-group">
+        <label>Author</label>
+        <input type="text" id="edit-book-author">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Cover Image URL</label>
+      <input type="text" id="edit-book-cover">
+    </div>
+
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="edit-book-desc"></textarea>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Category</label>
+        <select id="edit-book-category">
+          <option>Classic</option>
+          <option>Fiction</option>
+          <option>Philosophy</option>
+          <option>Mystery</option>
+          <option>Romance</option>
+          <option>Science Fiction</option>
+          <option>Non-Fiction</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Total Pages</label>
+        <input type="number" id="edit-book-pages">
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <label class="switch">
+        <input type="checkbox" id="edit-book-published">
+        <span class="switch-slider"></span>
+      </label>
+      <span style="font-size:14px;color:var(--text-secondary)">Published (visible in app)</span>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-danger btn-sm" onclick="deleteBook()">🗑 Delete</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-edit-book')">Cancel</button>
+      <button class="btn btn-gold" onclick="updateBook()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST ──────────────────────────────── -->
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// CONFIG & STATE
+// ═══════════════════════════════════════════════
+
+let SUPABASE_URL = '';
+let SUPABASE_KEY = '';
+let SUPABASE_SERVICE_KEY = '';
+
+let allBooks = [];
+let syncLines = [];
+let syncTimestamps = [];
+let currentSyncLine = 0;
+
+// Load config from localStorage
+function loadConfig() {
+  SUPABASE_URL = localStorage.getItem('vr_url') || '';
+  SUPABASE_KEY = localStorage.getItem('vr_key') || '';
+  SUPABASE_SERVICE_KEY = localStorage.getItem('vr_service_key') || '';
+
+  if (SUPABASE_URL && SUPABASE_KEY) {
+    document.getElementById('config-banner')
+      .classList.add('hidden');
+    document.getElementById('connection-status')
+      .textContent = '🟢 Connected';
+    document.getElementById('connection-status')
+      .style.color = '#2ECC71';
+    // Populate form
+    document.getElementById('cfg-url').value = SUPABASE_URL;
+    document.getElementById('cfg-key').value = SUPABASE_KEY;
+    if (SUPABASE_SERVICE_KEY)
+      document.getElementById('cfg-service-key').value = SUPABASE_SERVICE_KEY;
+  }
+}
+
+function saveConfig() {
+  SUPABASE_URL = document.getElementById('cfg-url').value.trim().replace(/\/$/, '');
+  SUPABASE_KEY = document.getElementById('cfg-key').value.trim();
+  SUPABASE_SERVICE_KEY = document.getElementById('cfg-service-key').value.trim();
+
+  if (!SUPABASE_URL || !SUPABASE_KEY) {
+    showToast('Please fill in URL and Anon Key', 'error');
+    return;
+  }
+
+  localStorage.setItem('vr_url', SUPABASE_URL);
+  localStorage.setItem('vr_key', SUPABASE_KEY);
+  if (SUPABASE_SERVICE_KEY)
+    localStorage.setItem('vr_service_key', SUPABASE_SERVICE_KEY);
+
+  document.getElementById('config-banner').classList.add('hidden');
+  document.getElementById('connection-status').textContent = '🟢 Connected';
+  document.getElementById('connection-status').style.color = '#2ECC71';
+
+  showToast('Configuration saved!', 'success');
+  testConnection();
+  refreshAll();
+}
+
+function prefillCredentials() {
+  document.getElementById('cfg-url').value =
+    'https://bjqimotnibftqgnpyajw.supabase.co';
+  showToast('Project URL filled. Add your keys.', 'success');
+}
+
+async function testConnection() {
+  const result = document.getElementById('connection-result');
+  result.style.display = 'block';
+  result.textContent = 'Testing...';
+  result.style.color = 'var(--text-muted)';
+
+  try {
+    const data = await supaFetch('books?limit=1');
+    result.textContent = '✅ Connected successfully!';
+    result.style.color = '#2ECC71';
+    showToast('Connection successful!', 'success');
+  } catch (e) {
+    result.textContent = '❌ Connection failed: ' + e.message;
+    result.style.color = 'var(--error)';
+    showToast('Connection failed', 'error');
+  }
+}
+
+// ═══════════════════════════════════════════════
+// SUPABASE API
+// ═══════════════════════════════════════════════
+
+async function supaFetch(path, options = {}) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) {
+    throw new Error('Supabase not configured');
+  }
+
+  const key = options.useServiceKey && SUPABASE_SERVICE_KEY
+    ? SUPABASE_SERVICE_KEY
+    : SUPABASE_KEY;
+
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    method: options.method || 'GET',
+    headers: {
+      'apikey': key,
+      'Authorization': `Bearer ${key}`,
+      'Content-Type': 'application/json',
+      'Prefer': options.prefer || 'return=representation',
+      ...(options.headers || {}),
+    },
+    body: options.body ? JSON.stringify(options.body) : undefined,
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || `HTTP ${res.status}`);
+  }
+
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+
+function showPage(name) {
+  document.querySelectorAll('.page')
+    .forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item')
+    .forEach(n => n.classList.remove('active'));
+
+  document.getElementById('page-' + name)
+    .classList.add('active');
+  document.querySelectorAll('.nav-item')
+    .forEach(n => {
+      if (n.getAttribute('onclick')
+          ?.includes(name)) {
+        n.classList.add('active');
+      }
+    });
+
+  // Load data for pages
+  if (name === 'dashboard') refreshStats();
+  if (name === 'books') loadBooks();
+  if (name === 'chapters') {
+    loadBooks();
+    loadChapters();
+  }
+  if (name === 'sync') loadSyncBooks();
+}
+
+// ═══════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════
+
+async function refreshStats() {
+  if (!SUPABASE_URL) return;
+  try {
+    const books = await supaFetch('books?select=id,is_published');
+    const chapters = await supaFetch('chapters?select=id,audio_url');
+
+    allBooks = await supaFetch('books?select=id,title,author,cover_url,is_published,created_at&order=created_at.desc&limit=5');
+
+    document.getElementById('stat-books').textContent =
+      books.length;
+    document.getElementById('stat-published').textContent =
+      books.filter(b => b.is_published).length;
+    document.getElementById('stat-chapters').textContent =
+      chapters.length;
+    document.getElementById('stat-audio').textContent =
+      chapters.filter(c => c.audio_url).length;
+
+    // Recent books
+    const container = document.getElementById('recent-books-list');
+    if (!allBooks.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📚</div>
+          <div class="empty-title">No books yet</div>
+          <div class="empty-sub">Add your first book to get started</div>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${allBooks.map(b => `
+            <tr>
+              <td><strong>${b.title}</strong></td>
+              <td style="color:var(--text-secondary)">${b.author}</td>
+              <td>
+                <span class="badge ${b.is_published ? 'badge-green' : 'badge-muted'}">
+                  ${b.is_published ? 'Published' : 'Draft'}
+                </span>
+              </td>
+              <td>
+                <button class="btn btn-outline btn-sm"
+                  onclick="openEditBook('${b.id}')">Edit</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`;
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+async function refreshAll() {
+  await refreshStats();
+}
+
+// ═══════════════════════════════════════════════
+// BOOKS
+// ═══════════════════════════════════════════════
+
+async function loadBooks() {
+  if (!SUPABASE_URL) return;
+  try {
+    const books = await supaFetch(
+      'books?select=*&order=created_at.desc');
+    allBooks = books;
+
+    // Populate book filter selects
+    const selects = [
+      'chapter-book-filter',
+      'chapter-book-select',
+      'sync-book',
+    ];
+    selects.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const current = el.value;
+      el.innerHTML = id === 'chapter-book-filter'
+        ? '<option value="">All books</option>'
+        : '<option value="">Select a book...</option>';
+      books.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b.id;
+        opt.textContent = b.title;
+        el.appendChild(opt);
+      });
+      el.value = current;
+    });
+
+    const container = document.getElementById('books-table');
+    if (!books.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📚</div>
+          <div class="empty-title">No books yet</div>
+          <div class="empty-sub">Click "Add Book" to add your first book</div>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th style="width:60px">Cover</th>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Category</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${books.map(b => `
+            <tr>
+              <td>
+                ${b.cover_url
+                  ? `<img src="${b.cover_url}"
+                       class="cover-preview"
+                       onerror="this.style.display='none'">`
+                  : `<div class="cover-preview"
+                       style="display:flex;align-items:center;
+                       justify-content:center;font-size:20px">📚</div>`}
+              </td>
+              <td><strong>${b.title}</strong></td>
+              <td style="color:var(--text-secondary)">${b.author}</td>
+              <td>
+                <span class="badge badge-gold">${b.category || '—'}</span>
+              </td>
+              <td>
+                <span class="badge ${b.is_published ? 'badge-green' : 'badge-muted'}">
+                  ${b.is_published ? 'Published' : 'Draft'}
+                </span>
+              </td>
+              <td>
+                <button class="btn btn-outline btn-sm"
+                  onclick="openEditBook('${b.id}')">Edit</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`;
+  } catch (e) {
+    showToast('Failed to load books: ' + e.message, 'error');
+  }
+}
+
+function openAddBook() {
+  document.getElementById('book-title').value = '';
+  document.getElementById('book-author').value = '';
+  document.getElementById('book-desc').value = '';
+  document.getElementById('book-cover').value = '';
+  document.getElementById('book-published').checked = false;
+  document.getElementById('book-chapters').value = '1';
+  document.getElementById('book-pages').value = '0';
+  openModal('modal-add-book');
+}
+
+async function saveBook() {
+  const title = document.getElementById('book-title').value.trim();
+  const author = document.getElementById('book-author').value.trim();
+
+  if (!title || !author) {
+    showToast('Title and Author are required', 'error');
+    return;
+  }
+
+  try {
+    await supaFetch('books', {
+      method: 'POST',
+      body: {
+        title,
+        author,
+        description: document.getElementById('book-desc').value.trim(),
+        category: document.getElementById('book-category').value,
+        language: document.getElementById('book-language').value,
+        cover_url: document.getElementById('book-cover').value.trim() || null,
+        total_chapters: parseInt(document.getElementById('book-chapters').value),
+        total_pages: parseInt(document.getElementById('book-pages').value),
+        is_published: document.getElementById('book-published').checked,
+      },
+    });
+
+    closeModal('modal-add-book');
+    showToast('Book added successfully!', 'success');
+    loadBooks();
+    refreshStats();
+  } catch (e) {
+    showToast('Failed to add book: ' + e.message, 'error');
+  }
+}
+
+async function openEditBook(id) {
+  try {
+    const books = await supaFetch(`books?id=eq.${id}`);
+    const b = books[0];
+    if (!b) return;
+
+    document.getElementById('edit-book-id').value = b.id;
+    document.getElementById('edit-book-title').value = b.title;
+    document.getElementById('edit-book-author').value = b.author;
+    document.getElementById('edit-book-cover').value = b.cover_url || '';
+    document.getElementById('edit-book-desc').value = b.description || '';
+    document.getElementById('edit-book-category').value = b.category || 'Classic';
+    document.getElementById('edit-book-pages').value = b.total_pages || 0;
+    document.getElementById('edit-book-published').checked = b.is_published;
+
+    openModal('modal-edit-book');
+  } catch (e) {
+    showToast('Failed to load book', 'error');
+  }
+}
+
+async function updateBook() {
+  const id = document.getElementById('edit-book-id').value;
+  try {
+    await supaFetch(`books?id=eq.${id}`, {
+      method: 'PATCH',
+      body: {
+        title: document.getElementById('edit-book-title').value.trim(),
+        author: document.getElementById('edit-book-author').value.trim(),
+        cover_url: document.getElementById('edit-book-cover').value.trim() || null,
+        description: document.getElementById('edit-book-desc').value.trim(),
+        category: document.getElementById('edit-book-category').value,
+        total_pages: parseInt(document.getElementById('edit-book-pages').value),
+        is_published: document.getElementById('edit-book-published').checked,
+      },
+    });
+    closeModal('modal-edit-book');
+    showToast('Book updated!', 'success');
+    loadBooks();
+    refreshStats();
+  } catch (e) {
+    showToast('Failed to update: ' + e.message, 'error');
+  }
+}
+
+async function deleteBook() {
+  const id = document.getElementById('edit-book-id').value;
+  if (!confirm('Delete this book and ALL its chapters? This cannot be undone.')) return;
+  try {
+    await supaFetch(`books?id=eq.${id}`, { method: 'DELETE' });
+    closeModal('modal-edit-book');
+    showToast('Book deleted', 'success');
+    loadBooks();
+    refreshStats();
+  } catch (e) {
+    showToast('Failed to delete: ' + e.message, 'error');
+  }
+}
+
+// ═══════════════════════════════════════════════
+// CHAPTERS
+// ═══════════════════════════════════════════════
+
+async function loadChapters() {
+  if (!SUPABASE_URL) return;
+  const bookFilter = document.getElementById('chapter-book-filter')?.value;
+  const container = document.getElementById('chapters-table');
+
+  try {
+    let query = 'chapters?select=*,books(title)&order=chapter_number.asc';
+    if (bookFilter) query += `&book_id=eq.${bookFilter}`;
+
+    const chapters = await supaFetch(query);
+
+    if (!chapters.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📖</div>
+          <div class="empty-title">No chapters yet</div>
+          <div class="empty-sub">Add chapters to your books</div>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Title</th>
+            <th>Book</th>
+            <th>Audio</th>
+            <th>Sync</th>
+            <th>Words</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${chapters.map(c => `
+            <tr>
+              <td style="color:var(--gold);font-weight:700">${c.chapter_number}</td>
+              <td><strong>${c.title}</strong></td>
+              <td style="color:var(--text-secondary);font-size:13px">
+                ${c.books?.title || '—'}
+              </td>
+              <td>
+                <span class="badge ${c.audio_url ? 'badge-green' : 'badge-muted'}">
+                  ${c.audio_url ? '✓ Audio' : 'No audio'}
+                </span>
+              </td>
+              <td>
+                <span class="badge ${c.sync_map ? 'badge-gold' : 'badge-muted'}">
+                  ${c.sync_map ? '✓ Synced' : 'No sync'}
+                </span>
+              </td>
+              <td style="color:var(--text-muted);font-size:13px">
+                ${c.content ? c.content.split(/\s+/).length.toLocaleString() : '—'}
+              </td>
+              <td>
+                <button class="btn btn-outline btn-sm"
+                  onclick="openEditChapter('${c.id}')">Edit</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`;
+  } catch (e) {
+    showToast('Failed to load chapters: ' + e.message, 'error');
+  }
+}
+
+function openAddChapter() {
+  document.getElementById('chapter-title').value = '';
+  document.getElementById('chapter-content').value = '';
+  document.getElementById('chapter-audio').value = '';
+  document.getElementById('chapter-duration').value = '0';
+  openModal('modal-add-chapter');
+}
+
+async function saveChapter() {
+  const bookId = document.getElementById('chapter-book-select').value;
+  const title = document.getElementById('chapter-title').value.trim();
+  const content = document.getElementById('chapter-content').value.trim();
+
+  if (!bookId || !title || !content) {
+    showToast('Book, title, and content are required', 'error');
+    return;
+  }
+
+  try {
+    await supaFetch('chapters', {
+      method: 'POST',
+      body: {
+        book_id: bookId,
+        chapter_number: parseInt(document.getElementById('chapter-num').value),
+        title,
+        content,
+        audio_url: document.getElementById('chapter-audio').value.trim() || null,
+        duration_seconds: parseInt(document.getElementById('chapter-duration').value) || 0,
+      },
+    });
+    closeModal('modal-add-chapter');
+    showToast('Chapter added!', 'success');
+    loadChapters();
+  } catch (e) {
+    showToast('Failed to add chapter: ' + e.message, 'error');
+  }
+}
+
+async function openEditChapter(id) {
+  try {
+    const chapters = await supaFetch(`chapters?id=eq.${id}`);
+    const c = chapters[0];
+    if (!c) return;
+
+    // Reuse add-chapter modal for editing
+    document.getElementById('chapter-book-select').value = c.book_id;
+    document.getElementById('chapter-num').value = c.chapter_number;
+    document.getElementById('chapter-title').value = c.title;
+    document.getElementById('chapter-content').value = c.content;
+    document.getElementById('chapter-audio').value = c.audio_url || '';
+    document.getElementById('chapter-duration').value = c.duration_seconds || 0;
+
+    // Change save button to update
+    const modal = document.getElementById('modal-add-chapter');
+    modal.querySelector('.modal-title').textContent = '✏️ Edit Chapter';
+    modal.querySelector('.btn-gold').textContent = 'Update Chapter';
+    modal.querySelector('.btn-gold').setAttribute('onclick', `updateChapter('${id}')`);
+
+    openModal('modal-add-chapter');
+  } catch (e) {
+    showToast('Failed to load chapter', 'error');
+  }
+}
+
+async function updateChapter(id) {
+  try {
+    await supaFetch(`chapters?id=eq.${id}`, {
+      method: 'PATCH',
+      body: {
+        book_id: document.getElementById('chapter-book-select').value,
+        chapter_number: parseInt(document.getElementById('chapter-num').value),
+        title: document.getElementById('chapter-title').value.trim(),
+        content: document.getElementById('chapter-content').value.trim(),
+        audio_url: document.getElementById('chapter-audio').value.trim() || null,
+        duration_seconds: parseInt(document.getElementById('chapter-duration').value) || 0,
+      },
+    });
+    closeModal('modal-add-chapter');
+    showToast('Chapter updated!', 'success');
+    loadChapters();
+  } catch (e) {
+    showToast('Failed to update: ' + e.message, 'error');
+  }
+}
+
+// ═══════════════════════════════════════════════
+// SYNC MAP TOOL
+// ═══════════════════════════════════════════════
+
+async function loadSyncBooks() {
+  if (!SUPABASE_URL) return;
+  try {
+    const books = await supaFetch('books?select=id,title&is_published=eq.true');
+    const select = document.getElementById('sync-book');
+    select.innerHTML = '<option value="">Select a book...</option>';
+    books.forEach(b => {
+      const opt = document.createElement('option');
+      opt.value = b.id;
+      opt.textContent = b.title;
+      select.appendChild(opt);
+    });
+  } catch (e) {}
+}
+
+async function loadSyncChapters() {
+  const bookId = document.getElementById('sync-book').value;
+  if (!bookId) return;
+
+  try {
+    const chapters = await supaFetch(
+      `chapters?book_id=eq.${bookId}&order=chapter_number.asc&select=id,title,chapter_number,audio_url`);
+    const select = document.getElementById('sync-chapter');
+    select.innerHTML = '<option value="">Select a chapter...</option>';
+    chapters.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = `${c.chapter_number}. ${c.title}`;
+      opt.dataset.audio = c.audio_url || '';
+      select.appendChild(opt);
+    });
+  } catch (e) {}
+}
+
+async function loadSyncContent() {
+  const chapterId = document.getElementById('sync-chapter').value;
+  if (!chapterId) return;
+
+  // Get audio URL from selected option
+  const selected = document.getElementById('sync-chapter')
+    .querySelector(`option[value="${chapterId}"]`);
+  if (selected?.dataset.audio) {
+    document.getElementById('sync-audio-url').value = selected.dataset.audio;
+    loadSyncAudio();
+  }
+
+  try {
+    const chapters = await supaFetch(
+      `chapters?id=eq.${chapterId}&select=content,audio_url`);
+    const c = chapters[0];
+    if (!c) return;
+
+    // Split content into lines
+    syncLines = c.content
+      .split('\n')
+      .map(l => l.trim())
+      .filter(l => l.length > 0);
+    syncTimestamps = new Array(syncLines.length).fill(null);
+    currentSyncLine = 0;
+
+    renderSyncLines();
+    updateSyncProgress();
+    updateSyncJson();
+  } catch (e) {
+    showToast('Failed to load content', 'error');
+  }
+}
+
+function loadSyncAudio() {
+  const url = document.getElementById('sync-audio-url').value.trim();
+  const audio = document.getElementById('sync-audio');
+  if (url) {
+    audio.src = url;
+    audio.load();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Audio time tracker
+  const audio = document.getElementById('sync-audio');
+  audio.addEventListener('timeupdate', () => {
+    document.getElementById('sync-time').textContent =
+      audio.currentTime.toFixed(2) + 's';
+  });
+
+  // Space bar shortcut
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' &&
+        document.getElementById('page-sync').classList.contains('active') &&
+        !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) {
+      e.preventDefault();
+      markTimestamp();
+    }
+  });
+
+  // Audio URL change
+  document.getElementById('sync-audio-url')
+    .addEventListener('change', loadSyncAudio);
+});
+
+function markTimestamp() {
+  if (currentSyncLine >= syncLines.length) return;
+
+  const audio = document.getElementById('sync-audio');
+  const t = parseFloat(audio.currentTime.toFixed(2));
+
+  syncTimestamps[currentSyncLine] = t;
+  currentSyncLine++;
+
+  renderSyncLines();
+  updateSyncProgress();
+  updateSyncJson();
+}
+
+function undoMark() {
+  if (currentSyncLine > 0) {
+    currentSyncLine--;
+    syncTimestamps[currentSyncLine] = null;
+    renderSyncLines();
+    updateSyncProgress();
+    updateSyncJson();
+  }
+}
+
+function resetSync() {
+  syncTimestamps = new Array(syncLines.length).fill(null);
+  currentSyncLine = 0;
+  renderSyncLines();
+  updateSyncProgress();
+  updateSyncJson();
+}
+
+function renderSyncLines() {
+  const container = document.getElementById('sync-lines');
+  if (!syncLines.length) return;
+
+  container.innerHTML = syncLines.map((line, i) => {
+    const t = syncTimestamps[i];
+    const isCurrent = i === currentSyncLine;
+    const isDone = t !== null;
+
+    return `
+      <div style="
+        display:flex;
+        align-items:flex-start;
+        gap:10px;
+        padding:8px 10px;
+        border-radius:8px;
+        margin-bottom:4px;
+        background:${isCurrent
+          ? 'rgba(201,169,110,0.12)'
+          : isDone
+            ? 'rgba(46,204,113,0.05)'
+            : 'transparent'};
+        border:1px solid ${isCurrent
+          ? 'rgba(201,169,110,0.3)'
+          : 'transparent'};
+        transition:all 0.15s;
+      ">
+        <span style="
+          font-size:11px;
+          color:${isDone ? '#2ECC71' : isCurrent ? 'var(--gold)' : 'var(--text-muted)'};
+          font-weight:600;
+          min-width:48px;
+          padding-top:2px;
+        ">${isDone ? t + 's' : isCurrent ? '▶' : (i + 1)}</span>
+        <span style="
+          font-size:14px;
+          color:${isDone ? 'var(--text-secondary)' : isCurrent ? 'var(--text)' : 'var(--text-muted)'};
+          line-height:1.5;
+        ">${line}</span>
+      </div>`;
+  }).join('');
+
+  // Scroll current line into view
+  const currentEl = container.children[currentSyncLine];
+  if (currentEl) {
+    currentEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+}
+
+function updateSyncProgress() {
+  const done = syncTimestamps.filter(t => t !== null).length;
+  const total = syncLines.length;
+  document.getElementById('sync-progress-text').textContent =
+    `${done} / ${total} lines marked`;
+}
+
+function updateSyncJson() {
+  const skip = parseFloat(document.getElementById('intro-skip')?.value || 0);
+  const json = syncTimestamps.map((t, i) => ({
+    t: t !== null ? t : null,
+    line: i,
+  })).filter(e => e.t !== null)
+    .map(e => ({ t: e.t }));
+
+  document.getElementById('sync-json-output').value =
+    json.length ? JSON.stringify(json, null, 2) : '';
+}
+
+function copyJson() {
+  const json = document.getElementById('sync-json-output').value;
+  if (!json) { showToast('No sync data to copy', 'error'); return; }
+  navigator.clipboard.writeText(json).then(() => {
+    showToast('JSON copied to clipboard!', 'success');
+  });
+}
+
+async function saveSyncMap() {
+  const chapterId = document.getElementById('sync-chapter').value;
+  if (!chapterId) { showToast('Select a chapter first', 'error'); return; }
+
+  const json = document.getElementById('sync-json-output').value;
+  if (!json) { showToast('No sync data to save', 'error'); return; }
+
+  const skip = parseInt(document.getElementById('intro-skip').value || 0);
+
+  try {
+    JSON.parse(json); // Validate JSON
+    await supaFetch(`chapters?id=eq.${chapterId}`, {
+      method: 'PATCH',
+      body: {
+        sync_map: JSON.parse(json),
+        intro_skip_seconds: skip,
+      },
+    });
+    showToast('Sync map saved to Supabase!', 'success');
+  } catch (e) {
+    showToast('Failed to save: ' + e.message, 'error');
+  }
+}
+
+// ═══════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  // Reset chapter modal
+  if (id === 'modal-add-chapter') {
+    const modal = document.getElementById(id);
+    modal.querySelector('.modal-title').textContent = '📖 Add Chapter';
+    modal.querySelector('.btn-gold').textContent = 'Save Chapter';
+    modal.querySelector('.btn-gold').setAttribute('onclick', 'saveChapter()');
+  }
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) {
+      overlay.classList.remove('open');
+    }
+  });
+});
+
+let toastTimer;
+function showToast(msg, type = 'info') {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+  }, 3000);
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+
+loadConfig();
+if (SUPABASE_URL && SUPABASE_KEY) {
+  refreshStats();
+  loadBooks();
+}
+</script>
+</body>
+</html>
